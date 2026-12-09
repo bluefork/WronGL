@@ -12,7 +12,7 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 APP_NAME = "WronGL"
-CONFIG_VERSION = 2
+CONFIG_VERSION = 5
 
 def _user_config_dir() -> Path:
     if sys.platform == "win32":
@@ -43,9 +43,7 @@ LOG_DIR = _user_log_dir()
 @dataclass
 class Config:
     version: int = CONFIG_VERSION
-    hotkey: str = "<cmd>+<alt>+k"
     layout_profile: str = "windows"
-    convert_digits: bool = False
     convert_punctuation: bool = False
     normalize_arabic: bool = True
     detection_mode: str = "smart"
@@ -56,6 +54,7 @@ class Config:
     minimize_to_tray: bool = True
     history_size: int = 20
     smart_clipboard: bool = True
+    enable_history: bool = True
     history: list = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -81,8 +80,11 @@ class ConfigManager:
                 if version < CONFIG_VERSION:
                     log.info("Migrating config from v%s to v%s", version, CONFIG_VERSION)
                     raw["version"] = CONFIG_VERSION
-                    raw["hotkey"] = "<cmd>+<alt>+k"
-                    
+                    if "hotkey" in raw:
+                        del raw["hotkey"]
+                    if "convert_digits" in raw:
+                        del raw["convert_digits"]
+                        
                 self.config = Config.from_dict(raw)
             else:
                 self.save()

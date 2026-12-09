@@ -22,12 +22,10 @@ Instead of just mapping characters blindly, WronGL employs **lexical scoring and
 ## ✨ Key Features
 
 - **🧠 Smart Lexical Detection:** Uses statistical language models to guess the intended language based on word frequencies, rather than simple character ratios.
-- **⚡ Global Hotkey:** Select mistyped text in *any* application (browser, IDE, Word) and press `Win + Alt + K` to convert and replace it instantly.
 - **🎨 Modern & Responsive UI:** Built with `CustomTkinter`, featuring a sleek dark/light mode interface.
 - **📌 System Tray Support:** Runs quietly in the background. Closing the window minimizes it to the system tray.
 - **💻 Command-Line Interface (CLI):** A fully-featured CLI `wrongl-cli` for pipeline integration and terminal usage.
 - **🔤 Arabic Normalization:** Automatically normalizes Arabic lookalike characters e.g., `ي` to `ی`, `ك` to `ک` to Persian standards.
-- **🔢 Digit Conversion:** Optional conversion between English digits `0123` and Persian digits `۰۱۲۳`.
 - **🧪 Robust Testing:** Includes a comprehensive test suite with `pytest` for the core conversion and detection engines.
 
 ## 🏗️ Architecture & Tech Stack
@@ -35,7 +33,6 @@ Instead of just mapping characters blindly, WronGL employs **lexical scoring and
 - **Language:** Python 3.10+
 - **GUI Framework:** [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter)
 - **NLP & Detection:** [Wordfreq](https://github.com/rspeer/wordfreq)
-- **Global Hotkey Management:** [pynput](https://github.com/moses-palmer/pynput)
 - **Clipboard Operations:** [pyperclip](https://github.com/asweigart/pyperclip)
 - **CI/CD:** GitHub Actions (Automated cross-platform builds via PyInstaller)
 
@@ -87,16 +84,6 @@ python -m wrongl
 
 - Press the Copy button to grab the result.
 
-**2. Global Hotkey (The Magic Shortcut)**
-
-   - Ensure the WronGL app is running (it will sit in your system tray).
-
-   - Highlight any mistyped text in any application.
-
-   - Press `Win + Alt + K` (Default).
-
-   - The text will be converted, and the correct string will automatically replace your selection.
-
 **3. Command-Line Interface (CLI)**
 
 For quick terminal-based conversions:
@@ -118,13 +105,17 @@ echo "اثممخ" | wrongl-cli -d fa2en
 
 ## ⚙️ Configuration
 
-WronGL saves your preferences (theme, digit conversion, window size) automatically.
+WronGL saves your preferences (theme, conversion, window size) automatically.
 
 - Windows: `%APPDATA%\WronGL\config.json`
 
 - Linux: `~/.config/WronGL/config.json`
 
 Logs are stored in the logs/ directory within the application data folder for troubleshooting.
+
+## ⚠️ Known Issues
+
+- **Caps Lock Behavior:** Due to the standard Persian keyboard layout (ISIRI 9147), if your Caps Lock is ON while typing in English, the letter `h` might be converted to `آ` (Alef with madda) instead of `ا`. For the most accurate conversion, please ensure your Caps Lock is OFF.
 
 ## 🧪 Testing
 

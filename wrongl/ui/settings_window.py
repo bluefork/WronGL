@@ -1,37 +1,52 @@
 import customtkinter as ctk
-from tkinter import messagebox
-from wrongl.config import Config, ConfigManager
+import tkinter as tk
+from wrongl.config import Config, ConfigManager, resource_path
 
 class SettingsWindow(ctk.CTkToplevel):
-    def __init__(self, parent, cfg: Config, cfg_mgr: ConfigManager, on_save_callback):
+    def __init__(self, parent, cfg: Config, cfg_mgr: ConfigManager):
         super().__init__(parent)
         self.cfg = cfg
         self.cfg_mgr = cfg_mgr
-        self.on_save = on_save_callback
 
         self.title("WronGL - Settings")
-        self.geometry("400x250")
+        self.geometry("400x320")
         self.resizable(False, False)
         
         self.transient(parent)
         self.grab_set()
+        
+        try:
+            icon_path = resource_path("wrongl/resources/icon.ico")
+            self.iconbitmap(icon_path)
+        except Exception:
+            try:
+                self.icon_img = tk.PhotoImage(file=resource_path("wrongl/resources/icon.png"))
+                self.iconphoto(True, self.icon_img)
+            except Exception:
+                pass
+            
         self._build_ui()
 
     def _build_ui(self):
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
         main_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
-        ctk.CTkLabel(main_frame, text="Global Hotkey:", font=("Arial", 14)).pack(anchor="w", pady=(0, 5))
-        
-        self.hotkey_var = ctk.StringVar(value=self.cfg.hotkey)
-        hotkey_entry = ctk.CTkEntry(main_frame, textvariable=self.hotkey_var, font=("Arial", 14))
-        hotkey_entry.pack(fill="x", pady=(0, 10))
-        
-        ctk.CTkLabel(
+        ctk.CTkLabel(main_frame, text="Application Settings", font=("Arial", 16, "bold")).pack(anchor="w", pady=(0, 20))
+
+        ctk.CTkLabel(main_frame, text="Theme:", font=("Arial", 14)).pack(anchor="w", pady=(0, 5))
+        self.theme_var = ctk.StringVar(value=self.cfg.theme.capitalize())
+        self.theme_selector = ctk.CTkSegmentedButton(
+            main_frame, values=["Light", "Dark"], variable=self.theme_var
+        )
+        self.theme_selector.pack(fill="x", pady=(0, 20))
+
+        self.enable_history_var = ctk.BooleanVar(value=getattr(self.cfg, 'enable_history', True))
+        ctk.CTkCheckBox(
             main_frame, 
-            text="Example: <cmd>+<alt>+k", 
-            text_color="gray", font=("Arial", 11)
-        ).pack(anchor="w", pady=(0, 15))
+            text="Enable History", 
+            variable=self.enable_history_var,
+            font=("Arial", 12)
+        ).pack(anchor="w", pady=(0, 10))
 
         self.smart_clip_var = ctk.BooleanVar(value=getattr(self.cfg, 'smart_clipboard', True))
         ctk.CTkCheckBox(
@@ -48,12 +63,10 @@ class SettingsWindow(ctk.CTkToplevel):
         ctk.CTkButton(btn_frame, text="Save", command=self._save).pack(side="right")
 
     def _save(self):
-        new_hotkey = self.hotkey_var.get().strip()
-        if not new_hotkey:
-            messagebox.showerror("Error", "Hotkey cannot be empty.")
-            return
-        self.cfg.hotkey = new_hotkey
+        self.cfg.theme = self.theme_var.get().lower()
+        self.cfg.enable_history = self.enable_history_var.get()
         self.cfg.smart_clipboard = self.smart_clip_var.get()
         self.cfg_mgr.save()
-        self.on_save()
+        
+        ctk.set_appearance_mode(self.cfg.theme)
         self.destroy()

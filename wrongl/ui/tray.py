@@ -2,14 +2,20 @@ import threading
 import pystray
 from PIL import Image, ImageDraw
 from wrongl.config import resource_path
+import logging
+
+log = logging.getLogger(__name__)
 
 def load_icon():
     try:
-        return Image.open(resource_path("wrongl/resources/icon.png"))
-    except Exception:
+        img = Image.open(resource_path("wrongl/resources/icon.png"))
+        img = img.resize((64, 64), Image.Resampling.LANCZOS)
+        return img
+    except Exception as e:
+        log.error(f"Tray icon failed to load, using fallback: {e}")
         image = Image.new('RGB', (64, 64), color=(31, 83, 141))
         d = ImageDraw.Draw(image)
-        d.text((10, 20), "W", fill=(255, 255, 255))
+        d.text((20, 20), "W", fill=(255, 255, 255))
         return image
 
 class TrayIcon:

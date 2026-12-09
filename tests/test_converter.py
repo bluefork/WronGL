@@ -4,7 +4,7 @@ from wrongl.core.converter import Converter, convert_text
 
 @pytest.fixture
 def conv():
-    return Converter(profile="windows", convert_digits=False, normalize_arabic=True)
+    return Converter(profile="windows", normalize_arabic=True)
 
 
 def test_en_to_fa_hello(conv):
@@ -32,15 +32,8 @@ def test_spaces_preserved(conv):
     assert conv.en_to_fa("a b") == "ش ذ"
 
 
-def test_digits():
-    c = Converter(convert_digits=True)
-    assert c.en_to_fa("123") == "۱۲۳"
-    assert c.fa_to_en("۱۲۳") == "123"
-
-
 def test_arabic_yeh_normalization():
     c = Converter(normalize_arabic=True)
-    # Arabic yeh (ي) → Persian ی → d
     assert c.fa_to_en("ي") == "d"
 
 
